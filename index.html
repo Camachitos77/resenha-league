@@ -549,7 +549,7 @@ function teamCell(t,tits){ return `<div class="team">${badge(t)}<div style="min-
    : `<div class="t">Temporada encerrada</div><div class="s"><b>${esc(lider.nome)}</b> é o campeão com <b class="num">${f2(lider.total)}</b> pts.</div>`;
   const topR=[...T].sort((a,b)=>b.pts[R-1]-a.pts[R-1])[0];
   const tiles=[
-    {k:'Líder',v:lider.nome,d:f2(lider.total)+' pts · '+esc(lider.cartola),hot:true},
+    {k:R>=TOTAL_R?'Campeão 2026':'Líder',v:lider.nome,d:f2(lider.total)+' pts · '+esc(lider.cartola),hot:true},
     {k:'Mitada do ano',v:f2(mit.p),d:mit.t.nome+' · R'+mit.r},
     {k:'Maior pontuação da R'+R,v:f2(topR.pts[R-1]),d:topR.nome},
     {k:'Média da liga · últimas 5',v:f2(avgL5),d:'temporada: '+f2(avgSeason)+' · R'+R+': '+f2(avg[R-1])},

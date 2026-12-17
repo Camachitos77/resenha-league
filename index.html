@@ -317,7 +317,7 @@ footer{color:var(--muted);font-size:12px;margin-top:34px;line-height:1.6}
         <tbody></tbody>
       </table>
     </div>
-    <div class="legend-row"><span><i style="background:var(--or)"></i>Zona de premiação (top 5)</span><span>Taça ao lado do nome = campeão de copa · taça apagada com medalha de prata = vice</span><span>Últ. 5: média das últimas 5 rodadas (▲ acima / ▼ abaixo da média do próprio time na temporada)</span><span>Toque em um time para ver a campanha completa</span></div>
+    <div class="legend-row"><span><i style="background:var(--or)"></i>Zona de premiação (top 5)</span><span>Taça ao lado do nome = campeão de copa · taça apagada com medalha de prata = vice</span><span>Prêmios já com o ajuste de −6,5%</span><span>Últ. 5: média das últimas 5 rodadas (▲ acima / ▼ abaixo da média do próprio time na temporada)</span><span>Toque em um time para ver a campanha completa</span></div>
   </section>
 
   <!-- RODADAS -->
@@ -339,6 +339,7 @@ footer{color:var(--muted);font-size:12px;margin-top:34px;line-height:1.6}
   <section class="view" id="v-turnos">
     <h2 class="sec display">Turnos e prêmios</h2>
     <p class="lead">Situação de cada premiação do regulamento após a rodada <span class="rf"></span>.</p>
+    <div class="race" style="border-left-color:var(--black);margin-bottom:16px"><div class="t" style="font-size:18px">Valores ajustados (−6,5%)</div><div class="s">Com 2 inscrições não pagas, a arrecadação ficou em R$ 5.800 (29 pagantes) em vez de R$ 6.200. Todos os prêmios foram reduzidos proporcionalmente em 6,5%.</div></div>
     <div class="card" style="margin-bottom:20px;overflow-x:auto"><table class="tbl" id="tbl-premios">
       <thead><tr><th class="l">Premiação</th><th class="l">Situação</th><th class="l">Time</th><th class="c">Pontos</th><th class="c">Valor</th></tr></thead><tbody></tbody></table></div>
     <h3 class="display" style="font-size:22px;margin:0 0 8px">Consolidado por time <span class="dim" style="font-size:16px">· quanto cada um leva hoje</span></h3>
@@ -430,7 +431,8 @@ T.forEach(t=>{ t.pos=t.posH[R-1]; t.var = R>1 ? t.posH[R-2]-t.pos : 0; t.wins=t.
 const G=[...T].sort((a,b)=>a.pos-b.pos);
 const N5=Math.min(5,R); const avgSeason=avg.reduce((a,b)=>a+b,0)/R; const avgL5=avg.slice(R-N5).reduce((a,b)=>a+b,0)/N5;
 const lider=G[0];
-const PREMIO=[1200,900,700,500,300];
+const AJUSTE=0.065; const PZ=v=>Math.round(v*(1-AJUSTE)*100)/100;
+const PREMIO=[1200,900,700,500,300].map(PZ); const P_TURNO=PZ(200), P_COPA=PZ(280), P_VICE=PZ(50);
 const allScores=[]; T.forEach(t=>t.pts.forEach((p,r)=>allScores.push({t,r:r+1,p})));
 allScores.sort((a,b)=>b.p-a.p);
 const mit=allScores[0];
@@ -501,8 +503,8 @@ function renderCup(id){
   const nextG=c.out.find(p=>p.games.some(g=>!g.done));
   document.getElementById('cuphead').innerHTML=
     `<div class="tile"><div class="k">${esc(c.sub)} · ${c.formato}</div><div class="v" style="font-size:22px">${c.status}</div><div class="d" style="white-space:normal">${esc(c.criterio)}</div></div>`+
-    (c.champ?tl('Campeão',c.champ,'Prêmio: R$ 280,00')+tl('Vice-campeão',c.vice,'Prêmio: R$ 50,00')
-      :(()=>{ const g=nextG&&nextG.games.find(x=>!x.done); return `<div class="tile"><div class="k">Próxima fase · ${nextG?nextG.nome+' · '+rlab(nextG.rounds):''}</div><div class="v" style="font-size:22px;white-space:normal">${g&&g.a&&g.b?esc(g.a.nome)+' × '+esc(g.b.nome):'A definir'}</div><div class="d">${nextG&&nextG.games.length>1?nextG.games.length+' confrontos':'jogo único'}</div></div>`; })()+`<div class="tile"><div class="k">Prêmios</div><div class="v" style="font-size:22px">R$ 280 / R$ 50</div><div class="d">campeão / vice</div></div>`);
+    (c.champ?tl('Campeão',c.champ,'Prêmio: '+brl(P_COPA))+tl('Vice-campeão',c.vice,'Prêmio: '+brl(P_VICE))
+      :(()=>{ const g=nextG&&nextG.games.find(x=>!x.done); return `<div class="tile"><div class="k">Próxima fase · ${nextG?nextG.nome+' · '+rlab(nextG.rounds):''}</div><div class="v" style="font-size:22px;white-space:normal">${g&&g.a&&g.b?esc(g.a.nome)+' × '+esc(g.b.nome):'A definir'}</div><div class="d">${nextG&&nextG.games.length>1?nextG.games.length+' confrontos':'jogo único'}</div></div>`; })()+`<div class="tile"><div class="k">Prêmios</div><div class="v" style="font-size:22px">${brl(P_COPA)} / ${brl(P_VICE)}</div><div class="d">campeão / vice</div></div>`);
   document.getElementById('bracket').innerHTML=bracketHtml(c);
 }
 (function(){
@@ -621,16 +623,16 @@ document.querySelectorAll('#seg-rod button').forEach(b=>b.onclick=()=>{
   const fin=R>=TOTAL_R;
   const P=[];
   G.slice(0,5).forEach((t,i)=>P.push([`${i+1}º lugar geral`,fin?'Definido':'Parcial',t,t.total,PREMIO[i]]));
-  P.push(['Campeão do 1º turno',R>=19?'Definido':'Parcial',t1[0],t1[0].t1,200]);
-  P.push(['Campeão do 2º turno',t2done?'Definido':'Parcial',t2[0],t2[0].t2,200]);
-  P.push(['Mitada do ano',fin?'Definido':'Parcial',mit.t,mit.p,200]);
+  P.push(['Campeão do 1º turno',R>=19?'Definido':'Parcial',t1[0],t1[0].t1,P_TURNO]);
+  P.push(['Campeão do 2º turno',t2done?'Definido':'Parcial',t2[0],t2[0].t2,P_TURNO]);
+  P.push(['Mitada do ano',fin?'Definido':'Parcial',mit.t,mit.p,P_TURNO]);
   const pendentes=[];
-  CUPS.forEach(c=>{ if(c.champ){ P.push(['Campeão '+c.nome,'Definido',c.champ,c.fin.w===c.fin.a?c.fin.ta:c.fin.tb,280]); P.push(['Vice '+c.nome,'Definido',c.vice,c.fin.w===c.fin.a?c.fin.tb:c.fin.ta,50]); }
+  CUPS.forEach(c=>{ if(c.champ){ P.push(['Campeão '+c.nome,'Definido',c.champ,c.fin.w===c.fin.a?c.fin.ta:c.fin.tb,P_COPA]); P.push(['Vice '+c.nome,'Definido',c.vice,c.fin.w===c.fin.a?c.fin.tb:c.fin.ta,P_VICE]); }
     else pendentes.push(c); });
   const C={}; P.forEach(p=>{ const k=p[2].id; (C[k]||(C[k]={t:p[2],itens:[],tot:0})); C[k].itens.push(p[0].replace(' lugar geral',' geral').replace('Campeão do ','').replace('Campeão ','Camp. ').replace(' League','').replace('Mundial de Clubes','Mundial')); C[k].tot+=p[4]; });
   document.querySelector('#tbl-cons tbody').innerHTML=Object.values(C).sort((a,b)=>b.tot-a.tot).map(c=>`<tr data-id="${c.t.id}"><td class="l">${teamCell(c.t)}</td><td class="l">${c.itens.map(i=>`<span class="prize" style="margin:2px 4px 2px 0">${i}</span>`).join('')}</td><td class="c num strong" style="color:var(--or-dark);font-size:15px">${brl(c.tot)}</td></tr>`).join('');
   document.querySelector('#tbl-premios tbody').innerHTML=P.map(p=>`<tr data-id="${p[2].id}"><td class="l strong">${p[0]}</td><td class="l"><span class="badge ${p[1]==='Parcial'?'live':''}" style="margin:0">${p[1]}</span></td><td class="l">${teamCell(p[2])}</td><td class="c num">${f2(p[3])}</td><td class="c num strong" style="color:var(--or-dark)">${brl(p[4])}</td></tr>`).join('')
-    + pendentes.map(c=>{ const f=c.fin; return `<tr style="cursor:default"><td class="l strong">${c.nome}</td><td class="l"><span class="badge live" style="margin:0">Em disputa</span></td><td class="l dim">${f.a&&f.b?`Final na ${rlab(c.fases[c.fases.length-1][1])}: ${esc(f.a.nome)} × ${esc(f.b.nome)}`:'A definir'}</td><td></td><td class="c num dim">R$ 280 / R$ 50</td></tr>`; }).join('');
+    + pendentes.map(c=>{ const f=c.fin; return `<tr style="cursor:default"><td class="l strong">${c.nome}</td><td class="l"><span class="badge live" style="margin:0">Em disputa</span></td><td class="l dim">${f.a&&f.b?`Final na ${rlab(c.fases[c.fases.length-1][1])}: ${esc(f.a.nome)} × ${esc(f.b.nome)}`:'A definir'}</td><td></td><td class="c num dim">${brl(P_COPA)} / ${brl(P_VICE)}</td></tr>`; }).join('');
 })();
 
 // ---------- hall da fama ----------
